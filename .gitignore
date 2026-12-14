@@ -1,0 +1,21 @@
+# Gradle
+.gradle/
+**/build/
+# Keep the wrapper JAR and launchers in Git.
+!gradle/wrapper/gradle-wrapper.jar
+!gradlew
+!gradlew.bat
+# IDE and OS files
+.idea/
+**/.idea/
+.vscode/
+.settings/
+*.iml
+.classpath
+.project
+.DS_Store
+# Local configuration and course materials (not for publishing)
+.env
+.env.*
+local-course-assets/
+*.log
