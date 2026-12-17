@@ -2,29 +2,62 @@ services:
   resource-db:
     image: postgres:17-alpine
     environment:
-      POSTGRES_DB: resource-db
-      POSTGRES_USER: postgres  # Default, can be omitted if unchanged
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ${RESOURCE_DB_NAME}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
-      - "5434:5432"  # Maps container port 5432 to host port 5432
+      - "5434:5432"
+    volumes:
+      - ./init-scripts/resource-db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ${POSTGRES_USER} -d ${RESOURCE_DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   song-db:
     image: postgres:17-alpine
     environment:
-      POSTGRES_DB: song-db
-      POSTGRES_USER: postgres  # Default, can be omitted if unchanged
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ${SONG_DB_NAME}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
-      - "5435:5432"  # Maps container port 5432 to host port 5433 (to avoid conflict)
+      - "5435:5432"
+    volumes:
+      - ./init-scripts/song-db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ${POSTGRES_USER} -d ${SONG_DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
-# Related settings for application.properties:
-# 
-# For resource-service:
-# spring.datasource.url=jdbc:postgresql://localhost:5432/resource-db
-# spring.datasource.username=postgres
-# spring.datasource.password=postgres
-#
-# For song-service:
-# spring.datasource.url=jdbc:postgresql://localhost:5433/song-db
-# spring.datasource.username=postgres
-# spring.datasource.password=postgres
+  resource-service:
+    build:
+      context: .
+      dockerfile: resource-service/Dockerfile
+    ports:
+      - "8081:8081"
+    environment:
+      DB_URL: ${RESOURCE_DB_URL}
+      DB_USERNAME: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      SONG_SERVICE_URL: ${SONG_SERVICE_URL}
+    depends_on:
+      resource-db:
+        condition: service_healthy
+      song-service:
+        condition: service_started
+
+  song-service:
+    build:
+      context: .
+      dockerfile: song-service/Dockerfile
+    ports:
+      - "8082:8082"
+    environment:
+      DB_URL: ${SONG_DB_URL}
+      DB_USERNAME: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+    depends_on:
+      song-db:
+        condition: service_healthy
