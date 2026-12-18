@@ -20,3 +20,5 @@ dependencyResolutionManagement {
 
 rootProject.name = 'microservices-task1'
 include 'resource-service', 'song-service'
+
+include 'eureka-server'
