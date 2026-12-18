@@ -14,11 +14,13 @@ import org.springframework.web.client.RestClientResponseException;
 import java.time.Duration;
 import java.util.List;
 import java.util.stream.Collectors;
+import org.springframework.cloud.client.loadbalancer.LoadBalanced;
 
 @Component
 public class SongClient {
     private final RestClient client;
-    public SongClient(RestClient.Builder builder, @Value("${song.service.url}") String baseUrl) {
+    public SongClient(@LoadBalanced RestClient.Builder builder,
+                      @Value("${song.service.url}") String baseUrl) {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(Duration.ofSeconds(3));
         factory.setReadTimeout(Duration.ofSeconds(10));
