@@ -9,6 +9,7 @@ COPY build.gradle settings.gradle ./
 
 COPY resource-service/build.gradle ./resource-service/
 COPY song-service/build.gradle ./song-service/
+COPY eureka-server/build.gradle ./eureka-server/
 
 RUN chmod +x gradlew
 

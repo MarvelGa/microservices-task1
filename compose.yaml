@@ -42,9 +42,13 @@ services:
       DB_USERNAME: ${POSTGRES_USER}
       DB_PASSWORD: ${POSTGRES_PASSWORD}
       SONG_SERVICE_URL: ${SONG_SERVICE_URL}
+      EUREKA_SERVER_URL: ${EUREKA_SERVER_URL}
+      EUREKA_PREFER_IP_ADDRESS: "true"
     depends_on:
       resource-db:
         condition: service_healthy
+      eureka-server:
+        condition: service_started
       song-service:
         condition: service_started
 
@@ -53,11 +57,22 @@ services:
       context: .
       dockerfile: song-service/Dockerfile
     ports:
-      - "8082:8082"
+      - "8082"
     environment:
       DB_URL: ${SONG_DB_URL}
       DB_USERNAME: ${POSTGRES_USER}
       DB_PASSWORD: ${POSTGRES_PASSWORD}
+      EUREKA_SERVER_URL: ${EUREKA_SERVER_URL}
+      EUREKA_PREFER_IP_ADDRESS: "true"
     depends_on:
       song-db:
         condition: service_healthy
+      eureka-server:
+        condition: service_started
+
+  eureka-server:
+    build:
+      context: .
+      dockerfile: eureka-server/Dockerfile
+    ports:
+      - "8761:8761"
